@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal Flex Status Generator</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Simple spinner */
+        .spinner {
+            border-top-color: #3498db;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Main App Container -->
+    <div class="bg-gray-800 p-6 md:p-8 rounded-2xl shadow-2xl w-full max-w-md relative">
+
+        <!-- Settings Icon (API Key Placeholder) -->
+        <button id="openModalButton" class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors p-2 rounded-full hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                <circle cx="12" cy="12" r="3"/>
+            </svg>
+        </button>
+
+        <div class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-white mb-4">Legal Flex Status</h1>
+            <p class="text-gray-400">Generate your legal status update for social media.</p>
+        </div>
+
+        <!-- Dramatic Image Container -->
+        <div id="imageContainer" class="mb-6 rounded-lg overflow-hidden shadow-lg w-full h-48 bg-gray-700 flex items-center justify-center">
+            <!-- Spinner for image loading -->
+            <div id="imageSpinner" class="spinner w-10 h-10 rounded-full border-4 border-t-4 border-blue-500 border-t-transparent hidden"></div>
+            <img id="dramaticImage"
+                 src="https://placehold.co/600x300/1a1a1a/ffffff?text=Legal+Aura"
+                 alt="Legal Gavel"
+                 class="w-full h-48 object-cover transition-opacity duration-500">
+        </div>
+
+        <!-- Form -->
+        <form id="caseForm">
+            <div class="mb-4">
+                <label for="caseCategory" class="block text-sm font-medium text-gray-300 mb-2">Select Focus Area (Indian Context)</label>
+                <select id="caseCategory" name="caseCategory" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none pr-10">
+                    <option value="Constitutional Law">Constitutional Law</option>
+                    <option value="Criminal Law">Criminal Law</option>
+                    <option value="Civil Law">Civil Law</option>
+                    <option value="Technology and Cyber Law">Technology & Cyber Law</option>
+                    <option value="Corporate Law">Corporate Law</option>
+                    <option value="Environmental Law">Environmental Law</option>
+                    <option value="Intellectual Property">Intellectual Property</option>
+                    <option value="Any interesting case">Any Interesting Case</option>
+                </select>
+            </div>
+
+            <button type="submit" id="generateButton" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 shadow-lg flex items-center justify-center">
+                <span id="buttonText">Find Latest Case</span>
+                <div id="spinner" class="spinner w-5 h-5 rounded-full border-2 border-t-2 border-white border-t-transparent ml-2 hidden"></div>
+            </button>
+        </form>
+
+        <!-- Result Area -->
+        <div id="resultContainer" class="mt-6 hidden">
+            <h3 class="text-lg font-semibold text-white mb-2">Your WhatsApp Status Draft:</h3>
+            <div class="bg-gray-900 rounded-lg p-4 border border-gray-700">
+                <!-- Preformatted text will go here -->
+                <pre id="resultText" class="text-sm text-gray-200 whitespace-pre-wrap font-sans"></pre>
+            </div>
+            <button id="copyButton" class="mt-4 w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300">
+                Copy for WhatsApp
+            </button>
+        </div>
+
+        <!-- Error Message Area -->
+        <div id="errorContainer" class="mt-4 text-red-400 text-center text-sm hidden"></div>
+
+    </div>
+
+    <!-- API Key Modal -->
+    <div id="apiModal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-gray-800 p-6 rounded-2xl shadow-2xl w-full max-w-sm">
+            <h2 class="text-xl font-bold text-white mb-4">Enter API Key</h2>
+            <p class="text-gray-400 text-sm mb-4">Please enter your Gemini API key to use this app. Your key is not stored or shared.</p>
+            <label for="apiKeyInput" class="block text-sm font-medium text-gray-300 mb-2">Gemini API Key</label>
+            <input type="password" id="apiKeyInput" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter your key...">
+            <div class="flex justify-end gap-3 mt-6">
+                <button id="closeModalButton" class="bg-gray-600 hover:bg-gray-700 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                    Cancel
+                </button>
+                <button id="saveApiButton" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                    Save Key
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- "Copied!" Toast Notification -->
+    <div id="toast" class="fixed bottom-10 right-10 bg-green-600 text-white py-2 px-5 rounded-lg shadow-lg transition-all duration-300 opacity-0 transform translate-y-5 hidden">
+        Copied to clipboard!
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        let userApiKey = "";
+        // Using Flash models as requested
+        const TEXT_MODEL = "gemini-2.5-flash-preview-09-2025";
+        const IMAGE_MODEL = "gemini-2.5-flash-image-preview";
+
+        // --- DOM ELEMENTS ---
+        const openModalButton = document.getElementById('openModalButton');
+        const closeModalButton = document.getElementById('closeModalButton');
+        const saveApiButton = document.getElementById('saveApiButton');
+        const apiModal = document.getElementById('apiModal');
+        const apiKeyInput = document.getElementById('apiKeyInput');
+
+        const caseForm = document.getElementById('caseForm');
+        const caseCategory = document.getElementById('caseCategory');
+        const generateButton = document.getElementById('generateButton');
+        const buttonText = document.getElementById('buttonText');
+        const spinner = document.getElementById('spinner');
+
+        const dramaticImage = document.getElementById('dramaticImage');
+        const imageSpinner = document.getElementById('imageSpinner');
+
+        const resultContainer = document.getElementById('resultContainer');
+        const resultText = document.getElementById('resultText');
+        const copyButton = document.getElementById('copyButton');
+        const errorContainer = document.getElementById('errorContainer');
+        const toast = document.getElementById('toast');
+
+        // --- INITIAL SETUP ---
+        // Placeholder for __initial_auth_token and firebase config is not needed for this app.
+
+        // --- MODAL FUNCTIONS ---
+        const showModal = () => {
+            apiKeyInput.value = userApiKey; // Pre-fill if already saved
+            apiModal.classList.remove('hidden');
+        };
+        const hideModal = () => apiModal.classList.add('hidden');
+
+        openModalButton.addEventListener('click', showModal);
+        closeModalButton.addEventListener('click', hideModal);
+
+        saveApiButton.addEventListener('click', () => {
+            const potentialKey = apiKeyInput.value.trim();
+            if (potentialKey) {
+                userApiKey = potentialKey;
+                hideModal();
+                hideError(); // Hide error if key is successfully entered
+            } else {
+                showError("Please enter a valid API key.");
+            }
+        });
+
+        // --- NOTIFICATION FUNCTIONS ---
+        const showError = (message) => {
+            errorContainer.textContent = message;
+            errorContainer.classList.remove('hidden');
+        };
+
+        const hideError = () => {
+            errorContainer.classList.add('hidden');
+        };
+
+        const showToast = (message) => {
+            toast.textContent = message;
+            toast.classList.remove('hidden', 'opacity-0', 'translate-y-5');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-5');
+                setTimeout(() => toast.classList.add('hidden'), 300); // Hide after transition
+            }, 2000);
+        };
+
+        // --- FORM & API LOGIC ---
+
+        caseForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            fetchCaseAndImage();
+        });
+
+        /**
+         * Main function to coordinate text and image generation.
+         */
+        async function fetchCaseAndImage() {
+            if (!userApiKey) {
+                showError("Please enter your API key first using the gear icon.");
+                showModal();
+                return;
+            }
+
+            hideError();
+            setLoading(true); // Button loading
+            resultContainer.classList.add('hidden');
+
+            const category = caseCategory.value;
+
+            // Start image generation (fire and forget, don't wait)
+            fetchDramaticImage(category);
+
+            // Start text generation
+            try {
+                const currentDate = new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'long' });
+
+                // System prompt for the legal expert persona
+                const systemPrompt = `You are a seasoned Senior Advocate, creating concise, impactful summaries of recent Indian court cases for peers. Your tone is formal, deeply knowledgeable, and authoritative.
+
+Find a single, recent (last 12 months from ${currentDate}), and jurisprudentially interesting case from India based on the user's category.
+
+The response MUST be formatted EXACTLY as follows for WhatsApp, using its markdown-like syntax. You must:
+1.  Craft a dramatic, one-sentence summary.
+2.  Weave in appropriate legal phrases (e.g., "The Hon'ble Court opined...", "It was held that...", "A matter of settled law...")
+3.  Conclude with the key legal principle or maxim (like _audi alteram partem_) if one is clearly applicable.
+4.  Follow the exact template.
+
+*Template:*
+⚖️ *[Insert dramatic, one-sentence summary, sounding very professional]* ⚖️
+
+*Holding:* _[Briefly, what the court held, using legal phrasing.]_
+*Case:* _[Case Name] v. [Respondent]_
+*Court:* _[Supreme Court/High Court of ...]_
+*Legal Principle:* _[State the key principle in plain English OR provide the relevant legal maxim if one fits perfectly, e.g., 'The principle of natural justice' or '_Audi alteram partem_']_
+
+Provide only this text and nothing else.`;
+
+                const userQuery = `Category: ${category}. Find one unique, recent, and jurisprudentially significant case from India.`;
+
+
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    tools: [{ "google_search": {} }] // Use Google Search for grounding and latest info
+                };
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${userApiKey}`;
+
+                const response = await exponentialBackoffFetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error?.message || `HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (text) {
+                    displayResult(text);
+                } else {
+                    console.error('Invalid response structure. Full result:', JSON.stringify(result, null, 2));
+                    showError("Couldn't find a case. The response was empty or malformed.");
+                }
+
+            } catch (error) {
+                console.error('Error fetching case:', error);
+                showError(`Failed to fetch case: ${error.message}. Check your API key or try a different category.`);
+            } finally {
+                setLoading(false); // Button loading stops when text is done
+            }
+        }
+
+        /**
+         * Fetches a dramatic, AI-generated image for the category using Flash.
+         */
+        async function fetchDramaticImage(category) {
+            setImageLoading(true);
+
+            const prompt = `A dramatic, abstract legal image representing '${category} in India'. Dark theme, high contrast, colors of deep blue and gold, symbolizing justice. Cinematic, high-resolution.`;
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: prompt }]
+                }],
+                generationConfig: {
+                    responseModalities: ['IMAGE']
+                },
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent?key=${userApiKey}`;
+
+            try {
+                const response = await exponentialBackoffFetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error?.message || `HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const base64Data = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+
+                if (base64Data) {
+                    // Temporarily hide the image before setting the new source to prevent flicker
+                    dramaticImage.classList.add('opacity-0');
+                    dramaticImage.src = `data:image/png;base64,${base64Data}`;
+                    // Use 'load' event to show image only after it's ready
+                    dramaticImage.onload = () => {
+                        dramaticImage.classList.remove('opacity-0');
+                    };
+                } else {
+                    throw new Error('No image data returned.');
+                }
+
+            } catch (error) {
+                console.error('Error fetching image:', error);
+                // Keep the default placeholder image on error
+            } finally {
+                setImageLoading(false);
+            }
+        }
+
+        // --- UI UTILITIES ---
+
+        function setImageLoading(isLoading) {
+            if (isLoading) {
+                imageSpinner.classList.remove('hidden');
+                dramaticImage.classList.add('opacity-0'); // Keep image element in DOM but hide
+            } else {
+                imageSpinner.classList.add('hidden');
+                if (dramaticImage.src.includes('base64')) {
+                     dramaticImage.classList.remove('opacity-0');
+                }
+            }
+        }
+
+        function displayResult(text) {
+            resultText.textContent = text;
+            resultContainer.classList.remove('hidden');
+        }
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                spinner.classList.remove('hidden');
+                buttonText.textContent = 'Analyzing...';
+                generateButton.disabled = true;
+                generateButton.classList.add('opacity-75', 'cursor-not-allowed');
+            } else {
+                spinner.classList.add('hidden');
+                buttonText.textContent = 'Find Latest Case';
+                generateButton.disabled = false;
+                generateButton.classList.remove('opacity-75', 'cursor-not-allowed');
+            }
+        }
+
+        // --- EXPONENTIAL BACKOFF FOR RELIABLE API CALLS ---
+
+        async function exponentialBackoffFetch(url, options, maxRetries = 5) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if ([429, 500, 503].includes(response.status)) {
+                        throw new Error(`Retrying due to status code ${response.status}`);
+                    }
+                    return response;
+                } catch (error) {
+                    // Only log the final failure, not the retries
+                    if (i === maxRetries - 1) throw error;
+                    await new Promise(res => setTimeout(res, delay + Math.random() * 1000));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // Copy to Clipboard Logic (using document.execCommand for iFrame compatibility)
+        copyButton.addEventListener('click', () => {
+            const textToCopy = resultText.textContent;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = textToCopy;
+            textarea.style.position = 'absolute';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+
+            try {
+                // Deprecated but most reliable in iFrame environments
+                document.execCommand('copy');
+                showToast('Copied to clipboard!');
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+                showError('Failed to copy. Please copy manually.');
+            }
+
+            document.body.removeChild(textarea);
+        });
+
+    </script>
+</body>
+</html>
